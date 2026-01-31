@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>API Logs</h4>
+<div class="card mt-3">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped mb-0">
+        <thead><tr><th>When</th><th>Key</th><th>Barcode</th><th>Result</th><th>IP</th></tr></thead>
+        <tbody>
+          {% for log in entries %}
+            <tr>
+              <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td>{{ log.key_prefix or 'n/a' }}</td>
+              <td>{{ log.barcode_requested or '-' }}</td>
+              <td>{{ log.result }}</td>
+              <td>{{ log.remote_addr or '-' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center">No logs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

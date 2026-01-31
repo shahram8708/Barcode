@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Students</h4>
+  <a class="btn btn-outline-secondary" href="{{ url_for('labels_pdf') }}">Export PDF</a>
+</div>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Add student</div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input class="form-control" name="name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Roll number</label>
+            <input class="form-control" name="roll_number" placeholder="Optional if enrollment provided">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Enrollment number</label>
+            <input class="form-control" name="enrollment_number" placeholder="Optional if roll provided">
+          </div>
+          <button class="btn btn-primary" type="submit">Create</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">CSV upload</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('upload_students') }}" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">CSV file</label>
+            <input type="file" class="form-control" name="file" accept=".csv" required>
+          </div>
+          <p class="text-muted small">Columns: name,roll_number,enrollment_number. One of roll/enrollment is required.</p>
+          <button class="btn btn-secondary" type="submit">Upload</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">All students</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped mb-0">
+        <thead>
+          <tr><th>Name</th><th>Roll</th><th>Enrollment</th><th>Barcode</th><th>QR</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td>{{ student.name }}</td>
+              <td>{{ student.roll_number or '-' }}</td>
+              <td>{{ student.enrollment_number or '-' }}</td>
+              <td>
+                {% if student.barcode_image_path %}
+                  <img src="/{{ student.barcode_image_path }}" alt="barcode" class="code-thumb">
+                  <div class="small text-muted">{{ student.barcode_value }}</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if student.qr_image_path %}
+                  <img src="/{{ student.qr_image_path }}" alt="qr" class="code-thumb">
+                  <div class="small text-muted">{{ student.qr_value }}</div>
+                {% endif %}
+              </td>
+              <td>{{ student.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center">No students yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

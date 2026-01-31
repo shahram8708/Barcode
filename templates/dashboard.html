@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h5 class="card-title">Students</h5>
+        <p class="display-6">{{ student_count }}</p>
+        <a href="{{ url_for('students') }}" class="btn btn-outline-primary btn-sm">Manage</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h5 class="card-title">API Keys</h5>
+        <p class="display-6">{{ api_key_count }}</p>
+        <a href="{{ url_for('api_keys') }}" class="btn btn-outline-primary btn-sm">Manage</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h5 class="card-title">Quick Actions</h5>
+        <a href="{{ url_for('students') }}" class="btn btn-primary btn-sm mb-2">Add student</a>
+        <a href="{{ url_for('labels_pdf') }}" class="btn btn-secondary btn-sm">Export PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">Recent API Logs</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead>
+        <tr><th>When</th><th>API Key</th><th>Barcode</th><th>Result</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+          <tr>
+            <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>{{ log.key_prefix or 'n/a' }}</td>
+            <td>{{ log.barcode_requested or '-' }}</td>
+            <td><span class="badge bg-{{ 'success' if log.result == 'success' else 'secondary' }}">{{ log.result }}</span></td>
+            <td>{{ log.remote_addr or '-' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center">No logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

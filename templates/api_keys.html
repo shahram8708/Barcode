@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>API Keys</h4>
+</div>
+<div class="card mb-4">
+  <div class="card-header">Create new key</div>
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label">Label</label>
+          <input class="form-control" name="name" placeholder="e.g. Main platform" required>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary" type="submit">Generate</button>
+        </div>
+      </div>
+    </form>
+    {% if new_key %}
+      <div class="alert alert-warning mt-3">
+        <strong>Copy now:</strong> {{ new_key }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Existing keys</div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Label</th><th>Prefix</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for key in keys %}
+          <tr>
+            <td>{{ key.name }}</td>
+            <td>{{ key.key_prefix }}</td>
+            <td>
+              {% if key.is_active %}
+                <span class="badge bg-success">active</span>
+              {% else %}
+                <span class="badge bg-secondary">revoked</span>
+              {% endif %}
+            </td>
+            <td>{{ key.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+              <form method="post" action="{{ url_for('toggle_api_key', key_id=key.id) }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">{{ 'Disable' if key.is_active else 'Enable' }}</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center">No API keys yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
